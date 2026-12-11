@@ -60,6 +60,8 @@ canvas{display:block;width:100%;height:100%}
 .ctl button{height:64px;border:3px solid #4a3500;border-radius:18px;font-size:24px;font-weight:900;background:rgba(255,255,255,.92);color:#4a3500;touch-action:none;font-family:inherit;box-shadow:0 4px 0 #c98f00;-webkit-user-select:none;user-select:none}
 .ctl button.act{background:#ffd93b}
 .ctl button.sm{background:#2ecc71;color:#fff}
+.ctl button.wide{grid-column:1/-1}
+.ctl.solo button{height:100px;font-size:34px}
 .ctl button.pressed{transform:translateY(3px);box-shadow:0 1px 0 #c98f00;filter:brightness(.85)}
 
 /* ---------- 健康面板 ---------- */
@@ -83,7 +85,8 @@ body.mobile.landscape #ctlL{order:-1}
 body.mobile.landscape #ctlR{order:1}
 body.mobile.landscape .ctl{width:116px;grid-template-columns:1fr 1fr;gap:6px}
 body.mobile.landscape .ctl button{height:56px;font-size:20px;border-radius:14px}
-body.mobile.landscape .ctl.split button{height:74px}
+body.mobile.landscape .ctl.split button{height:70px}
+body.mobile.landscape .ctl.solo button{height:120px;font-size:34px}
 body.mobile.landscape .ctl.split{grid-template-columns:1fr}
 body.mobile.landscape .ctl.split.two{grid-template-columns:1fr 1fr}
 body.mobile.landscape .bar{margin-top:6px}
@@ -158,13 +161,13 @@ body.mobile.landscape #rotateHint{display:none}
   <tr><th></th><th>移動</th><th>跳躍</th><th>殺球（空中）</th></tr>
   <tr><td>🐶 哈士奇（左）</td><td><kbd>A</kbd> <kbd>D</kbd></td><td><kbd>W</kbd></td><td><kbd>F</kbd>/<kbd>Space</kbd></td></tr>
   <tr><td>🐱 橘白貓（右）</td><td><kbd>←</kbd> <kbd>→</kbd></td><td><kbd>↑</kbd></td><td><kbd>Enter</kbd></td></tr>
-  <tr><td>📱 手機</td><td>左手 ◀ ▶</td><td>右手 跳</td><td>右手 💪</td></tr>
+  <tr><td>📱 手機</td><td>左手 ◀ ▶</td><td>左手 跳（在左右鍵上方）</td><td>右手 💪</td></tr>
  </table></div>
  <div class="tips">
   💡 單人與連線模式下，WASD 或方向鍵都能操控自己的角色。<br>
   💪 跳起來後按殺球鍵，碰到球就會「大健康殺球」！按住<b>朝網子方向</b>＝平射快球；<b>不按方向</b>＝下壓重扣；<b>朝後方</b>＝高吊球。<br>
   💚 <b>健康活力指數</b>：跳躍、跑動、擊球、殺球都會累積活力值，局末給你健康評等與運動小知識！<br>
-  📱 <b>手機建議橫向遊玩</b>：橫向時按鈕會移到球場左右兩側，左手移動、右手跳躍／殺球；可按「⛶ 全螢幕」。手機同機雙人時，兩人各拿一側按鈕。<br>
+  📱 <b>手機建議橫向遊玩</b>：橫向時按鈕會移到球場左右兩側，左手跳躍＋移動（跳在左右鍵上方）、右手殺球；可按「⛶ 全螢幕」。手機同機雙人時，兩人各拿一側按鈕。<br>
   ⏸ 電腦按 <kbd>P</kbd> 暫停；手機切到其他 App 時（非連線模式）會自動暫停。
  </div>
  <div style="text-align:center;margin-top:14px"><button type="button" class="btn" id="startBtn">開始比賽！</button></div>
@@ -282,12 +285,12 @@ window.addEventListener('blur',clearInputs);
 
 /* ---------- 觸控按鈕（多點觸控） ---------- */
 const BTN={l:['◀','左'],r:['▶','右'],j:['跳','跳躍'],s:['💪','殺球']};
-function makeCtl(el,pi,keys,label,cls){
+function makeCtl(el,pi,keys,label,cls,wide){wide=wide||[];
  el.className='ctl '+(cls||'');el.innerHTML='';
  if(label){const d=document.createElement('div');d.className='lbl';d.textContent=label;el.appendChild(d);}
  keys.forEach(k=>{
   const b=document.createElement('button');b.type='button';b.textContent=BTN[k][0];b.setAttribute('aria-label',BTN[k][1]);
-  if(k==='j')b.classList.add('act');if(k==='s')b.classList.add('sm');
+  if(k==='j')b.classList.add('act');if(wide.includes(k))b.classList.add('wide');if(k==='s')b.classList.add('sm');
   const on=e=>{e.preventDefault();touchS[pi][k]=1;b.classList.add('pressed');unlockAudio();
    if(e.pointerId!==undefined&&b.setPointerCapture){try{b.setPointerCapture(e.pointerId)}catch(_){}}};
   const off=()=>{touchS[pi][k]=0;b.classList.remove('pressed');};
@@ -300,12 +303,12 @@ function makeCtl(el,pi,keys,label,cls){
 }
 function buildControls(){
  if(mode===2){
-  makeCtl($('ctlL'),0,['l','r','j','s'],'🐶 哈士奇','');
-  makeCtl($('ctlR'),1,['l','r','j','s'],'🐱 橘白貓','');
+  makeCtl($('ctlL'),0,['j','l','r','s'],'🐶 哈士奇','',['j','s']);
+  makeCtl($('ctlR'),1,['j','l','r','s'],'🐱 橘白貓','',['j','s']);
  }else{
   const who=mode===3?'你（'+(net.role==='guest'?'🐱':'🐶')+'）':'🐶 哈士奇';
-  makeCtl($('ctlL'),0,['l','r'],who+' 移動','split two');
-  makeCtl($('ctlR'),0,['j','s'],'跳躍／殺球','split');
+  makeCtl($('ctlL'),0,['j','l','r'],who+' 跳躍／移動','split two',['j']);
+  makeCtl($('ctlR'),0,['s'],'殺球','split solo');
  }
  $('ctlRow').classList.toggle('hidden',!touchOn());
 }
