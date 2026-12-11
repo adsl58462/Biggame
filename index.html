@@ -20,14 +20,17 @@ h1{font-size:clamp(22px,4.5vw,34px);text-shadow:2px 2px 0 #fff,4px 4px 0 #f5b800
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .opt{flex:1 1 130px;padding:12px;border:3px solid #4a3500;border-radius:14px;background:#fff;font-size:16px;font-weight:700;cursor:pointer;color:#4a3500;font-family:inherit;min-height:48px}
 .opt.on{background:#ffd93b;box-shadow:inset 0 -4px 0 #e0a800}
+.opt small{display:block;font-size:12px;font-weight:400;margin-top:4px;opacity:.85}
 .opt:focus-visible,.btn:focus-visible,.ctl button:focus-visible,#roomIn:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
 .btn{padding:12px 22px;border:3px solid #4a3500;border-radius:14px;background:#ff6b5b;color:#fff;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #a8342a;font-family:inherit;min-height:44px}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8342a}
 .btn.alt{background:#2bb0ff;box-shadow:0 5px 0 #1670a8}
 .btn.green{background:#2ecc71;box-shadow:0 5px 0 #1e7a45}
+.btn.purple{background:#9b6bff;box-shadow:0 5px 0 #5b3aa8}
 .btn.sm{padding:6px 14px;font-size:14px;box-shadow:0 3px 0 #a8342a}
 .btn.alt.sm{box-shadow:0 3px 0 #1670a8}
 .btn.green.sm{box-shadow:0 3px 0 #1e7a45}
+.btn.purple.sm{box-shadow:0 3px 0 #5b3aa8}
 .tblwrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
 td,th{border:2px solid #e8d48a;padding:6px;text-align:center}
@@ -37,6 +40,11 @@ kbd{background:#4a3500;color:#fff;border-radius:5px;padding:1px 6px;font-size:12
 #roomIn{flex:1 1 110px;padding:10px;border:3px solid #4a3500;border-radius:14px;font-size:22px;font-weight:900;text-align:center;letter-spacing:6px;font-family:inherit;min-width:0;background:#fff;color:#4a3500}
 .code{font-size:28px;letter-spacing:6px;color:#ff5a4f}
 .hidden{display:none!important}
+
+/* 配置預覽小圖 */
+.mini{display:flex;justify-content:space-between;gap:6px;margin-top:6px}
+.mini span{display:inline-block;border:2px solid #4a3500;border-radius:6px;padding:0 5px;font-size:12px;background:#fff;margin:1px}
+.mini .side{display:flex;flex-direction:column;align-items:center;gap:2px}
 
 /* ---------- 遊戲區 ---------- */
 #gameArea{display:flex;flex-direction:column;align-items:center;width:100%}
@@ -55,7 +63,8 @@ canvas{display:block;width:100%;height:100%}
 
 /* ---------- 觸控按鈕 ---------- */
 #ctlRow{display:flex;justify-content:space-between;width:min(96vw,960px);gap:12px}
-.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(44vw,240px);touch-action:none}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(44vw,240px);touch-action:none;align-content:start}
+.ctl.col{grid-template-columns:1fr}
 .ctl .lbl{grid-column:1/-1;font-size:12px;font-weight:700;text-align:center}
 .ctl button{height:64px;border:3px solid #4a3500;border-radius:18px;font-size:24px;font-weight:900;background:rgba(255,255,255,.92);color:#4a3500;touch-action:none;font-family:inherit;box-shadow:0 4px 0 #c98f00;-webkit-user-select:none;user-select:none}
 .ctl button.act{background:#ffd93b}
@@ -83,12 +92,11 @@ body.mobile.landscape #wrap{width:auto;height:min(calc(100dvh - 12px),calc((100v
 body.mobile.landscape #ctlRow{display:contents}
 body.mobile.landscape #ctlL{order:-1}
 body.mobile.landscape #ctlR{order:1}
-body.mobile.landscape .ctl{width:116px;grid-template-columns:1fr 1fr;gap:6px}
+body.mobile.landscape .ctl{width:116px;gap:6px}
 body.mobile.landscape .ctl button{height:56px;font-size:20px;border-radius:14px}
 body.mobile.landscape .ctl.split button{height:70px}
+body.mobile.landscape .ctl.col button{height:96px;font-size:26px}
 body.mobile.landscape .ctl.solo button{height:120px;font-size:34px}
-body.mobile.landscape .ctl.split{grid-template-columns:1fr}
-body.mobile.landscape .ctl.split.two{grid-template-columns:1fr 1fr}
 body.mobile.landscape .bar{margin-top:6px}
 body.mobile.landscape #rotateHint{display:none}
 
@@ -98,6 +106,7 @@ body.mobile.landscape #rotateHint{display:none}
  .hcard{box-shadow:none}
  .opt,#roomIn{background:#3a3218;color:#ffe9a0;border-color:#ffd93b}
  .opt.on{background:#8a6d00;color:#fff}
+ .mini span{background:#3a3218;border-color:#ffd93b}
  th{background:#4a3f18} td,th{border-color:#6b5a20}
  .tips{background:#3a3218}
  kbd{background:#ffd93b;color:#2b2410}
@@ -150,6 +159,24 @@ body.mobile.landscape #rotateHint{display:none}
   <button type="button" class="opt" data-win="10">10 分</button>
   <button type="button" class="opt on" data-win="15">15 分</button>
  </div>
+ <h2>🎛️ 手機按鍵配置</h2>
+ <div class="row" id="cfgRow">
+  <button type="button" class="opt on" data-cfg="1">配置 1
+   <small>左側：跳＋◀ ▶｜右側：💪</small>
+   <div class="mini" aria-hidden="true">
+    <div class="side"><span>跳</span><div><span>◀</span><span>▶</span></div></div>
+    <div class="side"><span>💪</span></div>
+   </div>
+  </button>
+  <button type="button" class="opt" data-cfg="2">配置 2
+   <small>左側：跳＋◀｜右側：💪＋▶</small>
+   <div class="mini" aria-hidden="true">
+    <div class="side"><span>跳</span><span>◀</span></div>
+    <div class="side"><span>💪</span><span>▶</span></div>
+   </div>
+  </button>
+ </div>
+ <div class="tips" style="margin-top:6px">配置適用於單人與連線模式；同機雙人時兩人各用一側完整按鍵（跳、◀ ▶、💪），不套用配置。遊戲中也可按「🎛️ 配置」即時切換，選擇會記在這台裝置上。</div>
  <h2>📱 觸控按鈕</h2>
  <div class="row" id="touchRow">
   <button type="button" class="opt on" data-touch="auto">自動偵測</button>
@@ -161,13 +188,14 @@ body.mobile.landscape #rotateHint{display:none}
   <tr><th></th><th>移動</th><th>跳躍</th><th>殺球（空中）</th></tr>
   <tr><td>🐶 哈士奇（左）</td><td><kbd>A</kbd> <kbd>D</kbd></td><td><kbd>W</kbd></td><td><kbd>F</kbd>/<kbd>Space</kbd></td></tr>
   <tr><td>🐱 橘白貓（右）</td><td><kbd>←</kbd> <kbd>→</kbd></td><td><kbd>↑</kbd></td><td><kbd>Enter</kbd></td></tr>
-  <tr><td>📱 手機</td><td>左手 ◀ ▶</td><td>左手 跳（在左右鍵上方）</td><td>右手 💪</td></tr>
+  <tr><td>📱 手機配置 1</td><td>左手 ◀ ▶</td><td>左手 跳</td><td>右手 💪</td></tr>
+  <tr><td>📱 手機配置 2</td><td>左手 ◀／右手 ▶</td><td>左手 跳</td><td>右手 💪</td></tr>
  </table></div>
  <div class="tips">
   💡 單人與連線模式下，WASD 或方向鍵都能操控自己的角色。<br>
   💪 跳起來後按殺球鍵，碰到球就會「大健康殺球」！按住<b>朝網子方向</b>＝平射快球；<b>不按方向</b>＝下壓重扣；<b>朝後方</b>＝高吊球。<br>
   💚 <b>健康活力指數</b>：跳躍、跑動、擊球、殺球都會累積活力值，局末給你健康評等與運動小知識！<br>
-  📱 <b>手機建議橫向遊玩</b>：橫向時按鈕會移到球場左右兩側，左手跳躍＋移動（跳在左右鍵上方）、右手殺球；可按「⛶ 全螢幕」。手機同機雙人時，兩人各拿一側按鈕。<br>
+  📱 <b>手機建議橫向遊玩</b>：橫向時按鈕會移到球場左右兩側；可按「⛶ 全螢幕」。<br>
   ⏸ 電腦按 <kbd>P</kbd> 暫停；手機切到其他 App 時（非連線模式）會自動暫停。
  </div>
  <div style="text-align:center;margin-top:14px"><button type="button" class="btn" id="startBtn">開始比賽！</button></div>
@@ -199,6 +227,7 @@ body.mobile.landscape #rotateHint{display:none}
   </div>
  </div>
  <div class="bar">
+  <button type="button" class="btn purple sm" id="cfgBtn">🎛️ 配置 1</button>
   <button type="button" class="btn green sm" id="fsBtn">⛶ 全螢幕</button>
   <button type="button" class="btn alt sm" id="pauseBtn">⏸ 暫停</button>
   <button type="button" class="btn alt sm" id="soundBtn">🔊 音效：開</button>
@@ -228,23 +257,33 @@ const isTouchDev=window.matchMedia('(pointer:coarse)').matches||('ontouchstart' 
 let touchPref='auto';
 function touchOn(){return touchPref==='on'||(touchPref==='auto'&&isTouchDev);}
 function layout(){
- setTimeout(()=>{if(running&&document.body.classList.contains('landscape'))window.scrollTo(0,0);},50);
  const mob=touchOn();
  const land=window.innerWidth>window.innerHeight;
  document.body.classList.toggle('mobile',mob);
  document.body.classList.toggle('landscape',mob&&land&&window.innerHeight<=600);
  $('rotateHint').classList.toggle('hidden',!(mob&&!land&&running));
+ if(running)$('ctlRow').classList.toggle('hidden',!mob);
+ setTimeout(()=>{if(running&&document.body.classList.contains('landscape'))window.scrollTo(0,0);},50);
 }
 window.addEventListener('resize',layout);
 window.addEventListener('orientationchange',()=>setTimeout(layout,250));
 
 /* ---------- 設定 ---------- */
-let mode=1,diff='normal',WIN=15;
+let mode=1,diff='normal',WIN=15,ctlCfg=1;
+try{const c=+localStorage.getItem('bhv_ctlcfg');if(c===1||c===2)ctlCfg=c;}catch(e){}
 function bindOpts(rowId,attr,cb){const row=$(rowId);row.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;row.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(b.dataset[attr]);});}
 bindOpts('modeRow','mode',v=>{mode=+v;$('diffBox').classList.toggle('hidden',mode!==1);$('onlineBox').classList.toggle('hidden',mode!==3);$('startBtn').classList.toggle('hidden',mode===3);if(mode!==3)cleanupNet();});
 bindOpts('diffRow','diff',v=>diff=v);
 bindOpts('winRow','win',v=>{WIN=+v;$('winTxt').textContent=v;});
 bindOpts('touchRow','touch',v=>{touchPref=v;layout();});
+bindOpts('cfgRow','cfg',v=>setCfg(+v));
+function setCfg(c){
+ ctlCfg=c===2?2:1;
+ try{localStorage.setItem('bhv_ctlcfg',String(ctlCfg));}catch(e){}
+ $('cfgRow').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.cfg===ctlCfg));
+ $('cfgBtn').textContent='🎛️ 配置 '+ctlCfg;
+ if(running){clearInputs();buildControls();layout();}
+}
 
 /* ---------- 音效與震動 ---------- */
 let actx=null,soundOn=true,vibOn=true;
@@ -285,12 +324,13 @@ window.addEventListener('blur',clearInputs);
 
 /* ---------- 觸控按鈕（多點觸控） ---------- */
 const BTN={l:['◀','左'],r:['▶','右'],j:['跳','跳躍'],s:['💪','殺球']};
-function makeCtl(el,pi,keys,label,cls,wide){wide=wide||[];
+function makeCtl(el,pi,keys,label,cls,wide){
+ wide=wide||[];
  el.className='ctl '+(cls||'');el.innerHTML='';
  if(label){const d=document.createElement('div');d.className='lbl';d.textContent=label;el.appendChild(d);}
  keys.forEach(k=>{
   const b=document.createElement('button');b.type='button';b.textContent=BTN[k][0];b.setAttribute('aria-label',BTN[k][1]);
-  if(k==='j')b.classList.add('act');if(wide.includes(k))b.classList.add('wide');if(k==='s')b.classList.add('sm');
+  if(k==='j')b.classList.add('act');if(k==='s')b.classList.add('sm');if(wide.includes(k))b.classList.add('wide');
   const on=e=>{e.preventDefault();touchS[pi][k]=1;b.classList.add('pressed');unlockAudio();
    if(e.pointerId!==undefined&&b.setPointerCapture){try{b.setPointerCapture(e.pointerId)}catch(_){}}};
   const off=()=>{touchS[pi][k]=0;b.classList.remove('pressed');};
@@ -303,16 +343,25 @@ function makeCtl(el,pi,keys,label,cls,wide){wide=wide||[];
 }
 function buildControls(){
  if(mode===2){
+  // 同機雙人：兩人各一側完整按鍵
   makeCtl($('ctlL'),0,['j','l','r','s'],'🐶 哈士奇','',['j','s']);
   makeCtl($('ctlR'),1,['j','l','r','s'],'🐱 橘白貓','',['j','s']);
+  $('cfgBtn').classList.add('hidden');
  }else{
   const who=mode===3?'你（'+(net.role==='guest'?'🐱':'🐶')+'）':'🐶 哈士奇';
-  makeCtl($('ctlL'),0,['j','l','r'],who+' 跳躍／移動','split two',['j']);
-  makeCtl($('ctlR'),0,['s'],'殺球','split solo');
+  if(ctlCfg===2){
+   // 配置 2：左側 跳＋◀，右側 💪＋▶
+   makeCtl($('ctlL'),0,['j','l'],who+' 跳／左','split col');
+   makeCtl($('ctlR'),0,['s','r'],'殺球／右','split col');
+  }else{
+   // 配置 1：左側 跳＋◀▶，右側 💪
+   makeCtl($('ctlL'),0,['j','l','r'],who+' 跳躍／移動','split',['j']);
+   makeCtl($('ctlR'),0,['s'],'殺球','split solo');
+  }
+  $('cfgBtn').classList.toggle('hidden',!touchOn());
  }
  $('ctlRow').classList.toggle('hidden',!touchOn());
 }
-// 防止雙擊縮放與長按選單
 let lastTouchEnd=0;
 document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouchEnd<300&&running)e.preventDefault();lastTouchEnd=n;},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -633,6 +682,7 @@ $('menuBtn').addEventListener('click',toMenu);
 $('menuBtn2').addEventListener('click',toMenu);
 $('pauseBtn').addEventListener('click',togglePause);
 $('resumeBtn').addEventListener('click',togglePause);
+$('cfgBtn').addEventListener('click',()=>setCfg(ctlCfg===1?2:1));
 $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 音效：開':'🔇 音效：關';});
 $('vibBtn').addEventListener('click',()=>{vibOn=!vibOn;$('vibBtn').textContent=vibOn?'📳 震動：開':'📴 震動：關';});
 $('fsBtn').addEventListener('click',()=>{
@@ -746,6 +796,7 @@ function netTick(){
   }
  }catch(e){}
 }
+setCfg(ctlCfg);
 layout();
 })();
 </script>
